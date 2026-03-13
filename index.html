@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animedle – เดาตัวละครอนิเมะ (Multiplayer)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Sakura petals background -->
+<div class="sakura-wrap" id="sakura-wrap"></div>
+
+<div id="app">
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="logo">🌸 ANIMEDLE</div>
+    <div class="header-badge">Multiplayer</div>
+  </header>
+
+  <!-- ============================= -->
+  <!--  SCREEN: LOBBY (home screen)  -->
+  <!-- ============================= -->
+  <section class="screen active" id="screen-lobby">
+    <div class="card">
+      <div class="card-title">🎮 เริ่มเล่นเลย!</div>
+
+      <div class="input-group">
+        <label>ชื่อผู้เล่นของคุณ</label>
+        <input type="text" id="lobby-name" placeholder="เช่น NarutoFan99" maxlength="20" />
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btn-host">🏠 สร้างห้องใหม่ (Host)</button>
+        <div class="divider">หรือ</div>
+        <button class="btn btn-secondary" id="btn-show-join">🔗 เข้าร่วมห้อง (Join)</button>
+      </div>
+
+      <div class="how-to">
+        <strong>วิธีเล่น:</strong><br>
+        เดาตัวละครอนิเมะในสูงสุด <strong>8 ครั้ง</strong><br>
+        🟩 ถูกต้อง &nbsp; 🟨 ใกล้เคียง &nbsp; 🟥 ผิด<br>
+        สำหรับปีที่ออกอากาศ: ▲ = ต้องมากกว่า, ▼ = ต้องน้อยกว่า
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= -->
+  <!--  SCREEN: JOIN ROOM            -->
+  <!-- ============================= -->
+  <section class="screen" id="screen-join">
+    <div class="card">
+      <div class="card-title">🔗 เข้าร่วมห้อง</div>
+
+      <div class="input-group">
+        <label>ชื่อผู้เล่นของคุณ</label>
+        <input type="text" id="join-name" placeholder="เช่น OnePieceLover" maxlength="20" />
+      </div>
+
+      <div class="input-group">
+        <label>รหัสห้อง (5 ตัวอักษร)</label>
+        <input type="text" id="join-code" placeholder="เช่น A1B2C" maxlength="5"
+               style="text-transform:uppercase;letter-spacing:4px;font-size:1.2rem;font-weight:700;" />
+      </div>
+
+      <button class="btn btn-primary" id="btn-join">เข้าร่วมห้อง →</button>
+      <button class="btn btn-secondary btn-back">← ย้อนกลับ</button>
+    </div>
+  </section>
+
+  <!-- ============================= -->
+  <!--  SCREEN: HOST WAITING ROOM    -->
+  <!-- ============================= -->
+  <section class="screen" id="screen-host-wait">
+    <div class="card" style="max-width:520px">
+      <div class="card-title">⏳ รอผู้เล่น...</div>
+
+      <!-- Room code display (for host) -->
+      <div class="room-code-box" id="host-code-box">
+        <div>
+          <div class="room-code-label">รหัสห้องของคุณ</div>
+          <div class="room-code-value" id="room-code-display">-----</div>
+          <div class="room-code-label" id="room-code-display-join" style="color:var(--accent3);margin-top:4px;font-size:.85rem;letter-spacing:2px;"></div>
+        </div>
+        <button class="btn-copy" id="btn-copy-code">📋 คัดลอก</button>
+      </div>
+
+      <div class="input-group" style="margin-bottom:8px;">
+        <label>ผู้เล่นในห้อง</label>
+      </div>
+      <div id="player-list">
+        <!-- Chips injected by JS -->
+      </div>
+
+      <p style="font-size:.8rem;color:var(--text-muted);margin-bottom:16px;">
+        ⚡ ระบบ Multiplayer ใช้ BroadcastChannel API — ผู้เล่นทุกคนต้องอยู่บน <strong>Origin/Domain เดียวกัน</strong>
+        (เปิดไฟล์นี้ผ่าน localhost หรือ hosting เดียวกัน) แล้วแชร์รหัสห้องให้เพื่อน
+      </p>
+
+      <button class="btn btn-primary" id="start-game-btn">🚀 เริ่มเกม! (Host เท่านั้น)</button>
+      <button class="btn btn-secondary btn-back" style="margin-top:10px;">← ออกจากห้อง</button>
+    </div>
+  </section>
+
+  <!-- ============================= -->
+  <!--  SCREEN: PLAYING              -->
+  <!-- ============================= -->
+  <section class="screen" id="screen-playing">
+
+    <!-- Left: main game area -->
+    <div class="play-left">
+
+      <div id="game-message" class="game-message"></div>
+
+      <!-- Guess input -->
+      <div class="guess-area">
+        <div class="autocomplete-wrap">
+          <input type="text" id="guess-input" placeholder="🔍 พิมพ์ชื่อตัวละครหรืออนิเมะ..." autocomplete="off" />
+          <div id="autocomplete-dropdown"></div>
+        </div>
+        <button class="btn btn-primary" id="btn-guess">เดา!</button>
+      </div>
+
+      <!-- Guess grid -->
+      <div id="guess-grid"></div>
+    </div>
+
+    <!-- Right: sidebar -->
+    <div class="play-right">
+
+      <!-- Opponents progress -->
+      <div class="side-panel">
+        <h3>👥 ความคืบหน้าผู้เล่น</h3>
+        <div id="opponent-bars"></div>
+      </div>
+
+      <!-- Result log -->
+      <div class="side-panel">
+        <h3>📋 ผลลัพธ์</h3>
+        <div id="result-log">
+          <p style="color:var(--text-muted);font-size:.8rem;">ยังไม่มีผลลัพธ์...</p>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="side-panel">
+        <h3>📖 ตำนานสี</h3>
+        <div class="legend">
+          <div class="legend-item leg-correct"><div class="leg-dot"></div>ถูกต้อง</div>
+          <div class="legend-item leg-partial"><div class="leg-dot"></div>ใกล้เคียง</div>
+          <div class="legend-item leg-wrong"><div class="leg-dot"></div>ผิด</div>
+          <div class="legend-item leg-year"><div class="leg-dot"></div>ปีใกล้/ไกล</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div><!-- /#app -->
+
+<!-- ============================= -->
+<!--  REVEAL MODAL                 -->
+<!-- ============================= -->
+<div id="reveal-modal">
+  <div class="reveal-card">
+    <img id="reveal-img" src="" alt="Character" onerror="this.src='https://i.imgur.com/mCW1mO4.png'" />
+    <h2 id="reveal-name">?</h2>
+    <div class="reveal-meta">
+      📺 <span id="reveal-anime">?</span> &nbsp;|&nbsp;
+      🏢 <span id="reveal-studio">?</span> &nbsp;|&nbsp;
+      📅 <span id="reveal-year">?</span>
+    </div>
+    <div id="reveal-winner" class="reveal-winner">...</div>
+    <div class="reveal-btns">
+      <button class="btn btn-secondary" id="btn-close-reveal">ปิด</button>
+      <button class="btn btn-primary" id="btn-play-again">🔄 เล่นอีกครั้ง</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================= -->
+<!--  SCRIPTS                      -->
+<!-- ============================= -->
+<script src="data.js"></script>
+<script src="game.js"></script>
+
+<!-- Sakura particles generator -->
+<script>
+(function() {
+  const wrap = document.getElementById("sakura-wrap");
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement("div");
+    p.className = "petal";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.animationDuration = (8 + Math.random() * 14) + "s";
+    p.style.animationDelay   = (Math.random() * 12) + "s";
+    p.style.width  = (8 + Math.random() * 8) + "px";
+    p.style.height = (8 + Math.random() * 8) + "px";
+    p.style.opacity = (0.3 + Math.random() * 0.5).toFixed(2);
+    wrap.appendChild(p);
+  }
+})();
+</script>
+
+</body>
+</html>
